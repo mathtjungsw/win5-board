@@ -17,7 +17,7 @@ function render(){
  const rows=source.rows.map(r=>{
  const ended=r.state==='종료'
  const seen=r.seen?Date.parse('2026-'+r.seen.replace('/','-').replace(' ','T')+':00+09:00'):Date.parse(r.start)
- const late=!ended&&(r.stale||Date.now()-seen>900000)
+ const late=!ended&&(Date.now()-seen>300000||(!r.seen&&r.stale))
  const playing=!late&&r.state==='진행'
  const pick=(ended||playing)&&r.h!=null&&r.a!=null?(Math.abs(r.h-r.a)<=5?'5':r.h>r.a?'승':'패'):''
  return {...r,ended,playing,late,pick}
@@ -33,7 +33,7 @@ function render(){
  el('msg').textContent=error?'연결 지연 · 이전 자료 표시 중':!visible.length?'현재 모든 조합의 합산 실패가 4개 이상입니다. 체크하면 전체가 보입니다.':rows.some(r=>r.late)?'확인 지연 경기의 이전 점수는 순위에서 제외됩니다.':''
  el('head').innerHTML='<tr><th scope="col"><span>경기 · 홈 / 원정</span><small>원래 조합 번호</small><b>합산 적중순 →</b><small>확정 적중 / 현재 적중</small><small>확정 실패 / 현재 실패</small></th>'+visible.map((t,j)=>'<th scope="col"><span>'+(j+1)+'위</span><small>#'+t.id+'</small><b>'+t.total+'</b><small class="pair"><bdi style="color:#60eaca">'+t.fixed+'</bdi> / <bdi style="color:#87cdff">'+t.live+'</bdi></small><small class="pair"><bdi style="color:#ff9caa">'+t.miss+'</bdi> / <bdi style="color:#ffcf74">'+t.liveMiss+'</bdi></small></th>').join('')+(visible.length?'':'<th id="empty">표시할 조합 없음</th>')+'</tr>'
  el('body').innerHTML=rows.map((r,i)=>{
- const status=r.late?'확인 지연':r.playing?(r.clock||'진행 중'):r.ended?'종료':r.start.slice(5,16).replace('T',' ').replace('-','/')
+ const status=r.late?'지연 '+(r.seen||'').slice(-5):r.playing?(r.clock||'진행 중'):r.ended?'종료':r.start.slice(5,16).replace('T',' ').replace('-','/')
  const url=/^https:\/\/(www\.hoop-fusion\.com|statgg\.com)\//.test(r.url)?' href="'+encodeURI(r.url)+'" target="_blank" rel="noopener"':''
  return '<tr><th scope="row"><a'+url+'><small>'+(i+1)+'<br><b>'+(r.pick||'')+'</b></small><div>'+safe(r.home)+'<br>'+safe(r.away)+'<em class="'+(r.playing||r.late?'warn':'')+'">'+safe(status)+'</em></div><strong>'+(r.h??'–')+'<br>'+(r.a??'–')+'</strong></a></th>'+visible.map(t=>'<td><i class="'+(r.pick?(r.pick===t.code[i]?'yes':'no')+(r.playing?' live':''):'')+'">'+t.code[i]+'</i></td>').join('')+'</tr>'
  }).join('')
@@ -43,16 +43,25 @@ async function update(){
  busy=true
  el('reload').disabled=true
  try{
- const res=await fetch('./data.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'})
+ const res=await fetch('https://win5-scores-jsw19.vercel.app/api/scores',{cache:'no-store',signal:AbortSignal.timeout(35000)})
  if(!res.ok)throw Error()
- source=await res.json();error=false
+ const next=await res.json()
+ if(next.rows.length!==14||next.codes.length!==100)throw Error()
+ if(source)next.rows=next.rows.map((r,i)=>{
+   const old=source.rows[i]
+   if(old.state==='종료')return old
+   return (old.seen||'')>(r.seen||'')?{...old,stale:r.stale}:r
+ })
+ source=next;error=false
+ try{localStorage.setItem('win5-45',JSON.stringify(source))}catch{}
  const seen=source.rows.map(r=>r.seen).filter(Boolean).sort().pop()
- el('time').textContent='최근 점수 확인 '+(seen||'대기')+' KST · 약 5분 간격'
+ el('time').textContent='최근 점수 확인 '+(seen||'대기')+' KST · 60초마다 조회'
  }catch{error=true;el('msg').textContent='연결 실패 · 잠시 후 다시 시도합니다.'}
  finally{busy=false;el('reload').disabled=false}
  render()
 }
 el('all').onchange=()=>{el('view').scrollLeft=0;render()}
 el('reload').onclick=update
+try{source=JSON.parse(localStorage.getItem('win5-45'));if(source){render();el('time').textContent='저장된 점수 · 최신 정보 조회 중'}}catch{source=null}
 update();setInterval(()=>{if(!document.hidden)update()},60000);document.onvisibilitychange=()=>{if(!document.hidden)update()}
 </script></html>
