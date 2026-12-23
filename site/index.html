@@ -1,12 +1,13 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>45회차 · 승5패 순위</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;background:#0c1420;color:#f0f5fb;font:14px system-ui,sans-serif;max-width:1280px;height:100vh;height:100dvh;display:flex;flex-direction:column;font-variant-numeric:tabular-nums;padding-bottom:env(safe-area-inset-bottom)}header,nav,footer{display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:5px}header{padding-top:9px}h1{font-size:18px;margin:0;letter-spacing:-.7px}small,footer{font-size:11px;color:#a6b8cc}button,input{accent-color:#50e3bd}button{background:#1b3046;color:white;border:0;border-radius:9px;min-height:38px;padding:0 11px}label{display:flex;align-items:center;min-height:44px;font-size:12px;gap:5px}input{width:18px;height:18px;margin:0}nav{font-size:12px}b{color:#60eaca}main{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;border-block:1px solid #34455b}table{border-spacing:0;white-space:nowrap;table-layout:fixed;width:max-content}th,td{padding:0;text-align:center;border-right:1px solid #233348;border-bottom:1px solid #233348;min-width:46px;width:46px;height:48px}thead th{position:sticky;top:0;background:#1b2c42;z-index:2;font-size:12px;height:75px}th:first-child{position:sticky;left:0;z-index:3;min-width:151px;width:151px;background:#152337;box-shadow:3px 0 6px #0003}thead th:first-child{z-index:4;background:#20334c}thead span,thead small{display:block;line-height:17px}thead b{font-size:15px}td{font-weight:700;font-size:16px;color:#bac8da}tr:nth-child(even) td{background:#101d2d}a{color:inherit;text-decoration:none;display:grid;grid-template-columns:21px 1fr 32px;align-items:center;text-align:left;line-height:17px;font-size:12px;padding:3px}a strong{text-align:right;padding-right:3px;font-size:13px}a small{text-align:center}a em{display:block;font-style:normal;font-weight:500;font-size:10px;color:#94abc6}i{font-style:normal;display:inline-grid;place-items:center;width:33px;height:32px;border-radius:8px}.yes{background:#103f3e;color:#65f4ca}.no{background:#442635;color:#ff9caa}.live{outline:1px dashed currentColor}.warn{color:#ffd081}footer{padding-block:7px;flex-wrap:wrap}#msg{font-size:12px;text-align:center;color:#ffd081}#msg:not(:empty){padding:6px}#empty{position:sticky;top:0;white-space:normal;width:140px;min-width:140px;background:#17273a;padding:6px;font-size:12px} @media(max-width:370px){th,td{min-width:41px;width:41px}th:first-child{min-width:142px;width:142px}nav,header{padding-inline:7px}}@media(min-width:650px){th,td{min-width:58px;width:58px}th:first-child{width:190px;min-width:190px}a{font-size:14px}}@media(max-height:500px){header,footer{display:none}thead th{height:68px}}
+.yes.live{background:#143c65;color:#87cdff}.no.live{background:#523611;color:#ffcf74}footer{justify-content:space-evenly;padding:7px 2px;font-weight:600}footer span{white-space:nowrap}thead b{color:#fff}.pair{display:flex;justify-content:space-evenly;font-size:11px}.pair span{display:inline}thead th{height:88px}
 </style>
 <header><div><h1>승5패 <b>45회차</b></h1><small id="time">점수 불러오는 중</small></div><button id="reload">새로고침 ↻</button></header>
-<nav><span id="count"></span><label><input type="checkbox" id="all">4개 이상 오답도 보기</label></nav>
+<nav><span id="count"></span><label><input type="checkbox" id="all">합산 실패 4개 이상 보기</label></nav>
 <div id="msg"></div>
 <main id="view"><table><thead id="head"></thead><tbody id="body"></tbody></table></main>
-<footer><span><b>● 적중</b>　<span style="color:#ff9caa">● 오답</span>　점선은 진행 중</span><span>좌우로 밀어 보기 ↔</span></footer>
+<footer><b>● 확정 적중</b><span style="color:#ff9caa">● 확정 실패</span><span style="color:#87cdff">● 현재 적중</span><span style="color:#ffcf74">● 현재 실패</span></footer>
 <script>
 const el=id=>document.getElementById(id)
 let source,busy=false,error=false
@@ -23,14 +24,14 @@ function render(){
  })
  const done=rows.filter(r=>r.ended).length
  const list=source.codes.map((code,j)=>{
- let fixed=0,live=0,miss=0
- rows.forEach((r,i)=>{if(r.ended){if(code[i]===r.pick)fixed++;else miss++}else if(r.playing&&code[i]===r.pick)live++})
- return {code,id:j+1,fixed,miss,total:fixed+live}
+ let fixed=0,live=0,miss=0,liveMiss=0
+ rows.forEach((r,i)=>{if(!r.pick)return;if(r.ended){if(code[i]===r.pick)fixed++;else miss++}else if(r.playing){if(code[i]===r.pick)live++;else liveMiss++}})
+ return {code,id:j+1,fixed,live,miss,liveMiss,total:fixed+live,failed:miss+liveMiss}
  }).sort((a,b)=>b.total-a.total||b.fixed-a.fixed||a.id-b.id)
- const visible=list.filter(t=>el('all').checked||t.miss<4)
+ const visible=list.filter(t=>el('all').checked||t.failed<4)
  el('count').innerHTML='종료 '+done+'/14 · <b>'+visible.length+'/'+list.length+'조합</b>'
- el('msg').textContent=error?'연결 지연 · 이전 자료 표시 중':!visible.length?'모든 조합이 4개 이상 틀렸습니다. 체크하면 전체가 보입니다.':rows.some(r=>r.late)?'확인 지연 경기의 이전 점수는 순위에서 제외됩니다.':''
- el('head').innerHTML='<tr><th scope="col"><span>경기 · 홈 / 원정</span><small>원래 조합 번호</small><b>현재 적중순 →</b><small>확정 적중 / 오답</small></th>'+visible.map((t,j)=>'<th scope="col"><span>'+(j+1)+'위</span><small>#'+t.id+'</small><b>'+t.total+'</b><small>'+t.fixed+' / '+t.miss+'</small></th>').join('')+(visible.length?'':'<th id="empty">표시할 조합 없음</th>')+'</tr>'
+ el('msg').textContent=error?'연결 지연 · 이전 자료 표시 중':!visible.length?'현재 모든 조합의 합산 실패가 4개 이상입니다. 체크하면 전체가 보입니다.':rows.some(r=>r.late)?'확인 지연 경기의 이전 점수는 순위에서 제외됩니다.':''
+ el('head').innerHTML='<tr><th scope="col"><span>경기 · 홈 / 원정</span><small>원래 조합 번호</small><b>합산 적중순 →</b><small>확정 적중 / 현재 적중</small><small>확정 실패 / 현재 실패</small></th>'+visible.map((t,j)=>'<th scope="col"><span>'+(j+1)+'위</span><small>#'+t.id+'</small><b>'+t.total+'</b><small class="pair"><bdi style="color:#60eaca">'+t.fixed+'</bdi> / <bdi style="color:#87cdff">'+t.live+'</bdi></small><small class="pair"><bdi style="color:#ff9caa">'+t.miss+'</bdi> / <bdi style="color:#ffcf74">'+t.liveMiss+'</bdi></small></th>').join('')+(visible.length?'':'<th id="empty">표시할 조합 없음</th>')+'</tr>'
  el('body').innerHTML=rows.map((r,i)=>{
  const status=r.late?'확인 지연':r.playing?(r.clock||'진행 중'):r.ended?'종료':r.start.slice(5,16).replace('T',' ').replace('-','/')
  const url=/^https:\/\/(www\.hoop-fusion\.com|statgg\.com)\//.test(r.url)?' href="'+encodeURI(r.url)+'" target="_blank" rel="noopener"':''
