@@ -1,51 +1,57 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>승5패 · 45회차</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>45회차 · 승5패 순위</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:22px 14px;background:#101923;color:#eef5fb;font:15px system-ui}header,nav,.row,.card{display:flex;align-items:center;justify-content:space-between;gap:8px}small,p,a{color:#a8bbcf;font-size:12px}a{text-decoration:none}b,.ok{color:#60eac3}h1{letter-spacing:-1px;font-size:26px}button,select,input{font:inherit;color:inherit;border:1px solid #385069;background:#1b2c40;border-radius:9px;padding:9px;max-width:100%}button{cursor:pointer}.card{background:#183145;padding:16px;border-radius:14px;margin:18px 0}.card div{flex:1}.card strong{display:block;font-size:25px}main{display:grid;grid-template-columns:1fr 1.15fr;gap:20px}.row{border-bottom:1px solid #273749;padding:13px 0;font-size:13px}.row span{flex:1}.row em{font-style:normal;color:#ff9387}.row i{font-style:normal;color:#ffcf74}.row code{font:14px monospace;white-space:nowrap}input{width:90px}nav{flex-wrap:wrap}#tickets{max-height:680px;overflow:auto}#games .row{text-align:center}#games span{line-height:1.8}#games small{display:block}#games a{min-width:64px}#games strong{min-width:65px}#notice{color:#ffd28b}@media(max-width:760px){main{display:block}.card{padding:12px}.row code{font-size:12px}.row{gap:4px}.card strong{font-size:21px}}
+*{box-sizing:border-box}body{margin:0 auto;background:#0c1420;color:#f0f5fb;font:14px system-ui,sans-serif;max-width:1280px;height:100vh;height:100dvh;display:flex;flex-direction:column;font-variant-numeric:tabular-nums;padding-bottom:env(safe-area-inset-bottom)}header,nav,footer{display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:5px}header{padding-top:9px}h1{font-size:18px;margin:0;letter-spacing:-.7px}small,footer{font-size:11px;color:#a6b8cc}button,input{accent-color:#50e3bd}button{background:#1b3046;color:white;border:0;border-radius:9px;min-height:38px;padding:0 11px}label{display:flex;align-items:center;min-height:44px;font-size:12px;gap:5px}input{width:18px;height:18px;margin:0}nav{font-size:12px}b{color:#60eaca}main{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;border-block:1px solid #34455b}table{border-spacing:0;white-space:nowrap;table-layout:fixed;width:max-content}th,td{padding:0;text-align:center;border-right:1px solid #233348;border-bottom:1px solid #233348;min-width:46px;width:46px;height:48px}thead th{position:sticky;top:0;background:#1b2c42;z-index:2;font-size:12px;height:75px}th:first-child{position:sticky;left:0;z-index:3;min-width:151px;width:151px;background:#152337;box-shadow:3px 0 6px #0003}thead th:first-child{z-index:4;background:#20334c}thead span,thead small{display:block;line-height:17px}thead b{font-size:15px}td{font-weight:700;font-size:16px;color:#bac8da}tr:nth-child(even) td{background:#101d2d}a{color:inherit;text-decoration:none;display:grid;grid-template-columns:21px 1fr 32px;align-items:center;text-align:left;line-height:17px;font-size:12px;padding:3px}a strong{text-align:right;padding-right:3px;font-size:13px}a small{text-align:center}a em{display:block;font-style:normal;font-weight:500;font-size:10px;color:#94abc6}i{font-style:normal;display:inline-grid;place-items:center;width:33px;height:32px;border-radius:8px}.yes{background:#103f3e;color:#65f4ca}.no{background:#442635;color:#ff9caa}.live{outline:1px dashed currentColor}.warn{color:#ffd081}footer{padding-block:7px;flex-wrap:wrap}#msg{font-size:12px;text-align:center;color:#ffd081}#msg:not(:empty){padding:6px}#empty{position:sticky;top:0;white-space:normal;width:140px;min-width:140px;background:#17273a;padding:6px;font-size:12px} @media(max-width:370px){th,td{min-width:41px;width:41px}th:first-child{min-width:142px;width:142px}nav,header{padding-inline:7px}}@media(min-width:650px){th,td{min-width:58px;width:58px}th:first-child{width:190px;min-width:190px}a{font-size:14px}}@media(max-height:500px){header,footer{display:none}thead th{height:68px}}
 </style>
-<header><div><b>● 농구 승5패　/　2026</b><h1>45회차 실시간 집계</h1></div><button onclick="update()">새로고침 ↻</button></header>
-<small id=stamp>점수 불러오는 중…</small><p id=notice></p><section class=card id=summary></section>
-<main><section><h3>경기 현황</h3><p>홈 – 원정 · 한국시간 · 상태를 누르면 출처로 이동</p><div id=games></div></section>
-<section><h3>100조합 순위</h3><nav><select id=order><option>현재 적중순</option><option>추천순</option><option>확정 적중순</option></select><select id=limit><option value=0>전체</option><option value=11>11개 가능</option><option value=14>전부 가능</option></select><input id=num type=number min=1 max=100 placeholder="조합 번호"></nav>
-<p><b>확정 적중</b> · <span style="color:#ff9387">확정 실패</span> · <span style="color:#ffcf74">진행 중</span>　/　숫자는 확정 · 현재 · 최대</p>
-<div id=tickets></div></section></main><p>연장 포함 홈 기준 ±5점 이내는 5입니다. 진행 중 점수는 잠정치이며 취소·무효 및 공식 지급은 반영하지 않습니다. 공개 점수표 갱신이 늦을 수 있습니다.</p>
+<header><div><h1>승5패 <b>45회차</b></h1><small id="time">점수 불러오는 중</small></div><button id="reload">새로고침 ↻</button></header>
+<nav><span id="count"></span><label><input type="checkbox" id="all">4개 이상 오답도 보기</label></nav>
+<div id="msg"></div>
+<main id="view"><table><thead id="head"></thead><tbody id="body"></tbody></table></main>
+<footer><span><b>● 적중</b>　<span style="color:#ff9caa">● 오답</span>　점선은 진행 중</span><span>좌우로 밀어 보기 ↔</span></footer>
 <script>
-const $=id=>document.getElementById(id)
-let data,busy=false
+const el=id=>document.getElementById(id)
+let source,busy=false,error=false
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function render(){
- if(!data)return
- const {rows,codes}=data
- const pick=r=>r.h==null?'':r.h-r.a>5?'승':r.a-r.h>5?'패':'5'
- const done=r=>r.state==='종료',active=r=>!done(r)&&!r.stale&&r.state==='진행'
- let n=rows.filter(done).length
- let list=codes.map((s,j)=>{
- let f=0,v=0,txt=''
- rows.forEach((r,i)=>{let hit=s[i]===pick(r),tag=done(r)?hit?'b':'em':active(r)?'i':'u'
- if(done(r)&&hit)f++
- if((done(r)||active(r))&&hit)v++
- txt+=tag==='u'?s[i]:'<'+tag+'>'+s[i]+'</'+tag+'>'})
- return {j:j+1,f,v,m:14-n+f,txt}})
- $('summary').innerHTML=[['종료',n+'/14'],['진행',rows.filter(active).length],['현재 최고',rows.some(active)||n?Math.max(...list.map(t=>t.v)):'–'],['11개 가능',list.filter(t=>t.m>=11).length]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')
- $('games').innerHTML=rows.map((r,i)=>'<div class=row><small>'+(i+1)+'</small><span>'+r.home+'</span><strong>'+(r.h==null?'–':r.h+' : '+r.a)+' <b>'+(r.stale?'':pick(r))+'</b></strong><span>'+r.away+'</span><a target=_blank rel=noopener '+(r.url?'href="'+r.url+'"':'')+'>'+(r.stale?'확인 지연':r.state)+' '+(r.clock||'')+'<small>'+(r.seen||r.start.slice(5,16).replace('T',' '))+'</small></a></div>').join('')
- let k=$('order').selectedIndex
- list.sort((a,b)=>(k===0?b.v-a.v:k===2?b.f-a.f:0)||a.j-b.j)
- $('tickets').innerHTML=list.filter(t=>t.m>=+$('limit').value&&(!$('num').value||t.j===+$('num').value)).map(t=>'<div class=row><small>#'+t.j+'</small><code>'+t.txt+'</code><strong>'+t.f+' · '+t.v+' · '+t.m+'</strong></div>').join('')||'해당 조합 없음'
+ if(!source)return
+ const rows=source.rows.map(r=>{
+ const ended=r.state==='종료'
+ const seen=r.seen?Date.parse('2026-'+r.seen.replace('/','-').replace(' ','T')+':00+09:00'):Date.parse(r.start)
+ const late=!ended&&(r.stale||Date.now()-seen>900000)
+ const playing=!late&&r.state==='진행'
+ const pick=(ended||playing)&&r.h!=null&&r.a!=null?(Math.abs(r.h-r.a)<=5?'5':r.h>r.a?'승':'패'):''
+ return {...r,ended,playing,late,pick}
+ })
+ const done=rows.filter(r=>r.ended).length
+ const list=source.codes.map((code,j)=>{
+ let fixed=0,live=0,miss=0
+ rows.forEach((r,i)=>{if(r.ended){if(code[i]===r.pick)fixed++;else miss++}else if(r.playing&&code[i]===r.pick)live++})
+ return {code,id:j+1,fixed,miss,total:fixed+live}
+ }).sort((a,b)=>b.total-a.total||b.fixed-a.fixed||a.id-b.id)
+ const visible=list.filter(t=>el('all').checked||t.miss<4)
+ el('count').innerHTML='종료 '+done+'/14 · <b>'+visible.length+'/'+list.length+'조합</b>'
+ el('msg').textContent=error?'연결 지연 · 이전 자료 표시 중':!visible.length?'모든 조합이 4개 이상 틀렸습니다. 체크하면 전체가 보입니다.':rows.some(r=>r.late)?'확인 지연 경기의 이전 점수는 순위에서 제외됩니다.':''
+ el('head').innerHTML='<tr><th scope="col"><span>경기 · 홈 / 원정</span><small>원래 조합 번호</small><b>현재 적중순 →</b><small>확정 적중 / 오답</small></th>'+visible.map((t,j)=>'<th scope="col"><span>'+(j+1)+'위</span><small>#'+t.id+'</small><b>'+t.total+'</b><small>'+t.fixed+' / '+t.miss+'</small></th>').join('')+(visible.length?'':'<th id="empty">표시할 조합 없음</th>')+'</tr>'
+ el('body').innerHTML=rows.map((r,i)=>{
+ const status=r.late?'확인 지연':r.playing?(r.clock||'진행 중'):r.ended?'종료':r.start.slice(5,16).replace('T',' ').replace('-','/')
+ const url=/^https:\/\/(www\.hoop-fusion\.com|statgg\.com)\//.test(r.url)?' href="'+encodeURI(r.url)+'" target="_blank" rel="noopener"':''
+ return '<tr><th scope="row"><a'+url+'><small>'+(i+1)+'<br><b>'+(r.pick||'')+'</b></small><div>'+safe(r.home)+'<br>'+safe(r.away)+'<em class="'+(r.playing||r.late?'warn':'')+'">'+safe(status)+'</em></div><strong>'+(r.h??'–')+'<br>'+(r.a??'–')+'</strong></a></th>'+visible.map(t=>'<td><i class="'+(r.pick?(r.pick===t.code[i]?'yes':'no')+(r.playing?' live':''):'')+'">'+t.code[i]+'</i></td>').join('')+'</tr>'
+ }).join('')
 }
 async function update(){
  if(busy)return
  busy=true
- try{let res=await fetch(location.hostname==='127.0.0.1'||location.hostname==='localhost'?'/data':'./data.json',{cache:'no-store'})
+ el('reload').disabled=true
+ try{
+ const res=await fetch('./data.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'})
  if(!res.ok)throw Error()
- data=await res.json()
- for(const r of data.rows){
- if(r.state==='종료')continue
- const ts=r.seen?Date.parse('2026-'+r.seen.replace('/','-').replace(' ','T')+':00+09:00'):Date.parse(r.start)
- if(Date.now()-ts>900000)r.stale=true
- }
+ source=await res.json();error=false
+ const seen=source.rows.map(r=>r.seen).filter(Boolean).sort().pop()
+ el('time').textContent='최근 점수 확인 '+(seen||'대기')+' KST · 약 5분 간격'
+ }catch{error=true;el('msg').textContent='연결 실패 · 잠시 후 다시 시도합니다.'}
+ finally{busy=false;el('reload').disabled=false}
  render()
- $('stamp').textContent='화면 조회 '+new Date().toLocaleTimeString('ko-KR')+' · 화면 60초 · 수집 5분 간격 예약 (지연 가능) · 경기별 시각은 점수 확인 시각 또는 예정 시각'
- $('notice').textContent=data.rows.some(r=>r.stale)?'확인 지연 경기는 현재 적중 집계에서 제외했습니다.':''}
- catch{$('notice').textContent='연결 실패 · 이전 정보가 표시될 수 있습니다.'}finally{busy=false}}
-for(let id of ['order','limit','num'])$(id).oninput=render
+}
+el('all').onchange=()=>{el('view').scrollLeft=0;render()}
+el('reload').onclick=update
 update();setInterval(()=>{if(!document.hidden)update()},60000);document.onvisibilitychange=()=>{if(!document.hidden)update()}
 </script></html>
-
