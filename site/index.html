@@ -1,0 +1,51 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>승5패 · 45회차</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:22px 14px;background:#101923;color:#eef5fb;font:15px system-ui}header,nav,.row,.card{display:flex;align-items:center;justify-content:space-between;gap:8px}small,p,a{color:#a8bbcf;font-size:12px}a{text-decoration:none}b,.ok{color:#60eac3}h1{letter-spacing:-1px;font-size:26px}button,select,input{font:inherit;color:inherit;border:1px solid #385069;background:#1b2c40;border-radius:9px;padding:9px;max-width:100%}button{cursor:pointer}.card{background:#183145;padding:16px;border-radius:14px;margin:18px 0}.card div{flex:1}.card strong{display:block;font-size:25px}main{display:grid;grid-template-columns:1fr 1.15fr;gap:20px}.row{border-bottom:1px solid #273749;padding:13px 0;font-size:13px}.row span{flex:1}.row em{font-style:normal;color:#ff9387}.row i{font-style:normal;color:#ffcf74}.row code{font:14px monospace;white-space:nowrap}input{width:90px}nav{flex-wrap:wrap}#tickets{max-height:680px;overflow:auto}#games .row{text-align:center}#games span{line-height:1.8}#games small{display:block}#games a{min-width:64px}#games strong{min-width:65px}#notice{color:#ffd28b}@media(max-width:760px){main{display:block}.card{padding:12px}.row code{font-size:12px}.row{gap:4px}.card strong{font-size:21px}}
+</style>
+<header><div><b>● 농구 승5패　/　2026</b><h1>45회차 실시간 집계</h1></div><button onclick="update()">새로고침 ↻</button></header>
+<small id=stamp>점수 불러오는 중…</small><p id=notice></p><section class=card id=summary></section>
+<main><section><h3>경기 현황</h3><p>홈 – 원정 · 한국시간 · 상태를 누르면 출처로 이동</p><div id=games></div></section>
+<section><h3>100조합 순위</h3><nav><select id=order><option>현재 적중순</option><option>추천순</option><option>확정 적중순</option></select><select id=limit><option value=0>전체</option><option value=11>11개 가능</option><option value=14>전부 가능</option></select><input id=num type=number min=1 max=100 placeholder="조합 번호"></nav>
+<p><b>확정 적중</b> · <span style="color:#ff9387">확정 실패</span> · <span style="color:#ffcf74">진행 중</span>　/　숫자는 확정 · 현재 · 최대</p>
+<div id=tickets></div></section></main><p>연장 포함 홈 기준 ±5점 이내는 5입니다. 진행 중 점수는 잠정치이며 취소·무효 및 공식 지급은 반영하지 않습니다. 공개 점수표 갱신이 늦을 수 있습니다.</p>
+<script>
+const $=id=>document.getElementById(id)
+let data,busy=false
+function render(){
+ if(!data)return
+ const {rows,codes}=data
+ const pick=r=>r.h==null?'':r.h-r.a>5?'승':r.a-r.h>5?'패':'5'
+ const done=r=>r.state==='종료',active=r=>!done(r)&&!r.stale&&r.state==='진행'
+ let n=rows.filter(done).length
+ let list=codes.map((s,j)=>{
+ let f=0,v=0,txt=''
+ rows.forEach((r,i)=>{let hit=s[i]===pick(r),tag=done(r)?hit?'b':'em':active(r)?'i':'u'
+ if(done(r)&&hit)f++
+ if((done(r)||active(r))&&hit)v++
+ txt+=tag==='u'?s[i]:'<'+tag+'>'+s[i]+'</'+tag+'>'})
+ return {j:j+1,f,v,m:14-n+f,txt}})
+ $('summary').innerHTML=[['종료',n+'/14'],['진행',rows.filter(active).length],['현재 최고',rows.some(active)||n?Math.max(...list.map(t=>t.v)):'–'],['11개 가능',list.filter(t=>t.m>=11).length]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')
+ $('games').innerHTML=rows.map((r,i)=>'<div class=row><small>'+(i+1)+'</small><span>'+r.home+'</span><strong>'+(r.h==null?'–':r.h+' : '+r.a)+' <b>'+(r.stale?'':pick(r))+'</b></strong><span>'+r.away+'</span><a target=_blank rel=noopener '+(r.url?'href="'+r.url+'"':'')+'>'+(r.stale?'확인 지연':r.state)+' '+(r.clock||'')+'<small>'+(r.seen||r.start.slice(5,16).replace('T',' '))+'</small></a></div>').join('')
+ let k=$('order').selectedIndex
+ list.sort((a,b)=>(k===0?b.v-a.v:k===2?b.f-a.f:0)||a.j-b.j)
+ $('tickets').innerHTML=list.filter(t=>t.m>=+$('limit').value&&(!$('num').value||t.j===+$('num').value)).map(t=>'<div class=row><small>#'+t.j+'</small><code>'+t.txt+'</code><strong>'+t.f+' · '+t.v+' · '+t.m+'</strong></div>').join('')||'해당 조합 없음'
+}
+async function update(){
+ if(busy)return
+ busy=true
+ try{let res=await fetch(location.hostname==='127.0.0.1'||location.hostname==='localhost'?'/data':'./data.json',{cache:'no-store'})
+ if(!res.ok)throw Error()
+ data=await res.json()
+ for(const r of data.rows){
+ if(r.state==='종료')continue
+ const ts=r.seen?Date.parse('2026-'+r.seen.replace('/','-').replace(' ','T')+':00+09:00'):Date.parse(r.start)
+ if(Date.now()-ts>900000)r.stale=true
+ }
+ render()
+ $('stamp').textContent='화면 조회 '+new Date().toLocaleTimeString('ko-KR')+' · 화면 60초 · 수집 5분 간격 예약 (지연 가능) · 경기별 시각은 점수 확인 시각 또는 예정 시각'
+ $('notice').textContent=data.rows.some(r=>r.stale)?'확인 지연 경기는 현재 적중 집계에서 제외했습니다.':''}
+ catch{$('notice').textContent='연결 실패 · 이전 정보가 표시될 수 있습니다.'}finally{busy=false}}
+for(let id of ['order','limit','num'])$(id).oninput=render
+update();setInterval(()=>{if(!document.hidden)update()},60000);document.onvisibilitychange=()=>{if(!document.hidden)update()}
+</script></html>
+
